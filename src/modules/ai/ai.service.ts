@@ -1,7 +1,11 @@
-import { GenerateContentResponse, GoogleGenAI } from "@google/genai";
+import { GoogleGenAI } from "@google/genai";
 import OpenAI from "openai";
 import "dotenv/config";
-import prisma from "../config/index.js"; // Seu Prisma Client
+import { getRestrictionByTitle } from "../restrictions/restriction.repository.js";
+import {
+  getBotRuleCatalog,
+  getBotRulesByIds,
+} from "../bot-rules/bot-rule.repository.js";
 
 // Inicialização dos provedores
 const gemini = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
@@ -101,10 +105,8 @@ export default async function iaResponse(
   try {
     // 1. Busca diretrizes fixas essenciais e o catálogo de regras (somos rápidos aqui porque pegamos apenas os metadados das regras)
     const [transferPhraseData, allRulesMetas] = await Promise.all([
-      prisma.restrictions.findUnique({ where: { title: "transferPhrase" } }),
-      prisma.botRules.findMany({
-        select: { id: true, title: true, description: true },
-      }), // Otimização: Não traz a coluna `rule` (texto completo) ainda
+      getRestrictionByTitle("transferPhrase"),
+      getBotRuleCatalog(),
     ]);
 
     // O Estilo de Resposta Global deve SEMPRE estar presente. Assumimos que o ID 1 (ou pelo título) seja o estilo global.
@@ -124,9 +126,7 @@ export default async function iaResponse(
     // 3. Busca no banco o texto completo (coluna `rule`) Apenas dos tópicos selecionados
     if (selectedIds.length > 0) {
       if (!selectedIds.includes(1)) selectedIds.push(1); // Garantindo que o Estilo Global (ID 1) esteja sempre presente
-      const selectedRules = await prisma.botRules.findMany({
-        where: { id: { in: selectedIds } },
-      });
+      const selectedRules = await getBotRulesByIds(selectedIds);
       rulesTextToInject = selectedRules
         .map((r) => `[${r.title}]\n${r.rule}`)
         .join("\n\n");
@@ -134,7 +134,7 @@ export default async function iaResponse(
       console.log(
         "Nenhum tópico relevante encontrado. Conversa genérica de saudação ou encerramento.",
       );
-      const allRules = await prisma.botRules.findMany({ where: { id: 1 } }); // Supondo que o ID 1 seja o estilo global
+      const allRules = await getBotRulesByIds([1]); // Supondo que o ID 1 seja o estilo global
       rulesTextToInject = allRules
         .map((r) => `[${r.title}]\n${r.rule}`)
         .join("\n\n");

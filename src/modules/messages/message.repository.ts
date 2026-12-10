@@ -1,5 +1,5 @@
 import { Message } from "@prisma/client";
-import prisma from "../config/index.js";
+import prisma from "../../config/prisma.js";
 
 export async function findMessage(number: string) {
   try {

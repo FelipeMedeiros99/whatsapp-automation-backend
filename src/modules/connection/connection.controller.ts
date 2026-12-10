@@ -1,5 +1,5 @@
 import { Request, Response } from "express";
-import service2 from "../client/index.js";
+import service2 from "../whatsapp/whatsapp.service.js";
 
 export async function connect(req: Request, res: Response) {
   try {

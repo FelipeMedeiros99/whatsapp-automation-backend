@@ -1,10 +1,9 @@
 import { create, Whatsapp } from "@wppconnect-team/wppconnect";
-import replyMessage from "./replyMessage.js";
 import path from "path";
 import os from "os";
 import { existsSync, lstatSync, readFileSync, readlinkSync, rmSync } from "fs";
-import { clearDb, reactiveBot } from "../tools/timeoutFunctions.js";
-import prisma from "../config/index.js";
+import replyMessage from "../messages/reply-message.js";
+import prisma from "../../config/prisma.js";
 
 export type ConnectionState =
   | "starting"
@@ -198,7 +197,7 @@ function mapInitializationError(error: unknown): ConnectionErrorInfo {
   return { code, message: meta.message, hint: meta.hint, detail, at: toIso() };
 }
 
-class WhatsappService2 {
+class WhatsappService {
   private client: Whatsapp | null = null;
   private qrCode: string | null = null;
   private isLoged = false;
@@ -219,8 +218,6 @@ class WhatsappService2 {
 
   constructor() {
     this.initialize();
-    clearDb();
-    reactiveBot();
   }
 
   private get profileDir(): string {
@@ -575,7 +572,7 @@ class WhatsappService2 {
   }
 }
 
-const service2 = new WhatsappService2();
+const service2 = new WhatsappService();
 
 function shutdown(signal: NodeJS.Signals): void {
   void service2.shutdown(signal).finally(() => process.exit(0));

@@ -1,13 +1,12 @@
-// import { Client, Message } from "whatsapp-web.js";
-import { createUser, updateUser } from "../repository/userCrud.js";
-import { defaultMessages } from "./const.js";
-import { sleep } from "../tools/timeFunctions.js";
-import { createMessage, findMessage } from "../repository/message.js";
-import iaResponse from "../iaResponse/iaResponse.js";
-import prisma from "../config/index.js";
 import { Message, Whatsapp } from "@wppconnect-team/wppconnect";
-import { getRestrictionByTitle } from "../repository/geminiCrud.js";
 import { Restrictions } from "@prisma/client";
+import { createUser, updateUser } from "../contacts/contact.repository.js";
+import { getRestrictionByTitle } from "../restrictions/restriction.repository.js";
+import { findDefaultMessagesByKey } from "../default-messages/default-message.repository.js";
+import { defaultMessages } from "./message.constants.js";
+import { sleep } from "../../shared/utils/sleep.js";
+import { createMessage, findMessage } from "./message.repository.js";
+import iaResponse from "../ai/ai.service.js";
 
 // const gree = "559891402255"
 // const felipe = "559887835523"
@@ -95,11 +94,7 @@ export default async function replyMessage(message: Message, client: Whatsapp) {
     }
 
     if (contentMessage === defaultMessages.reserved) {
-      const finishMessages = await prisma.defaultMessages.findMany({
-        where: {
-          key: "FINISH_RESERV",
-        },
-      });
+      const finishMessages = await findDefaultMessagesByKey("FINISH_RESERV");
       for (let message of finishMessages) {
         await sleep(2000);
         await sendMessage(message.text, clientChatId);
@@ -129,12 +124,8 @@ export default async function replyMessage(message: Message, client: Whatsapp) {
     (messageFrom.includes("@c.us") || messageFrom.includes("@lid")) &&
     contentMessage
   ) {
-    const restrictionDelayPromise = prisma.restrictions.findUnique({
-      where: { title: "responseDelay" },
-    });
-    const transferPhrasePromise = prisma.restrictions.findUnique({
-      where: { title: "transferPhrase" },
-    });
+    const restrictionDelayPromise = getRestrictionByTitle("responseDelay");
+    const transferPhrasePromise = getRestrictionByTitle("transferPhrase");
 
     const clientChatId = messageFrom;
     const userData = await createUser({

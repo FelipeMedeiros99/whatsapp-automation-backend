@@ -1,7 +1,6 @@
 import { DefaultMessages } from "@prisma/client";
-import prisma from "../config/index.js";
-import { defaultMessages } from "../client/const.js";
-import * as rules from "./defaultRules.js";
+import prisma from "../../config/prisma.js";
+import * as rules from "./default-rules.js";
 
 export async function createRestrictionsDefault() {
   const initialBotRules = [
