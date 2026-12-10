@@ -25,12 +25,11 @@
   "dependencies": {
     "@google/genai": "^1.23.0",
     "@prisma/client": "^6.12.0",
-    "@wppconnect-team/wppconnect": "^2.2.6",
-    "@wppconnect/wa-js": "^4.5.0",
+    "@wppconnect-team/wppconnect": "^2.4.8",
+    "@wppconnect/wa-js": "^4.8.6",
     "cors": "^2.8.5",
     "dotenv": "^17.2.3",
     "express": "^5.1.0",
-    "openai": "^6.9.0",
-    "whatsapp-web.js": "^1.34.6"
+    "openai": "^6.9.0"
   }
 }

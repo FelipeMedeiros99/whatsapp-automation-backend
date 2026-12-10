@@ -2,7 +2,7 @@ import { create, Whatsapp } from "@wppconnect-team/wppconnect";
 import replyMessage from "./replyMessage.js";
 import path from "path";
 import os from "os";
-import { existsSync, lstatSync, readlinkSync, rmSync } from "fs";
+import { existsSync, lstatSync, readFileSync, readlinkSync, rmSync } from "fs";
 import { clearDb, reactiveBot } from "../tools/timeoutFunctions.js";
 import prisma from "../config/index.js";
 
@@ -42,6 +42,8 @@ export interface ConnectionSnapshot {
     deepseekConfigured: boolean;
     nodeVersion: string;
     baseUrl: string | null;
+    wppconnectVersion: string | null;
+    waJsVersion: string | null;
   };
   profile: {
     profileDir: string;
@@ -64,6 +66,8 @@ export interface Diagnostics {
     chromiumPath: string | null;
     geminiConfigured: boolean;
     deepseekConfigured: boolean;
+    wppconnectVersion: string | null;
+    waJsVersion: string | null;
   };
   profile: {
     profileDir: string;
@@ -132,6 +136,23 @@ const ERROR_LIBRARY: Record<string, { message: string; hint: string }> = {
     hint: "Abra os detalhes técnicos, copie o diagnóstico e verifique os logs do backend.",
   },
 };
+
+function readPackageVersion(packageName: string): string | null {
+  try {
+    const packageJsonPath = path.join(
+      process.cwd(),
+      "node_modules",
+      ...packageName.split("/"),
+      "package.json",
+    );
+    const packageJson = JSON.parse(readFileSync(packageJsonPath, "utf8")) as {
+      version?: string;
+    };
+    return packageJson.version ?? null;
+  } catch {
+    return null;
+  }
+}
 
 function toIso(): string {
   return new Date().toISOString();
@@ -482,6 +503,8 @@ class WhatsappService2 {
         deepseekConfigured: Boolean(process.env.DEEPSEEK_API_KEY),
         nodeVersion: process.version,
         baseUrl: process.env.BASE_URL ?? null,
+        wppconnectVersion: readPackageVersion("@wppconnect-team/wppconnect"),
+        waJsVersion: readPackageVersion("@wppconnect/wa-js"),
       },
       profile: {
         profileDir: this.profileDir,
@@ -521,6 +544,8 @@ class WhatsappService2 {
         chromiumPath: snapshot.environment.chromiumPath,
         geminiConfigured: snapshot.environment.geminiConfigured,
         deepseekConfigured: snapshot.environment.deepseekConfigured,
+        wppconnectVersion: snapshot.environment.wppconnectVersion,
+        waJsVersion: snapshot.environment.waJsVersion,
       },
       profile: snapshot.profile,
       database,
