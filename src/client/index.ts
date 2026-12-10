@@ -42,12 +42,33 @@ class WhatsappService2 {
     // await this.destroyClient()
     this.status = "starting";
 
+    // Em containers (Docker) usamos o Chromium do sistema e desabilitamos o
+    // sandbox, que não funciona dentro do container. Fora dele, mantemos o
+    // comportamento padrão da biblioteca.
+    const containerBrowserConfig = process.env.PUPPETEER_EXECUTABLE_PATH
+      ? {
+          useChrome: false,
+          browserArgs: [
+            "--no-sandbox",
+            "--disable-setuid-sandbox",
+            "--disable-dev-shm-usage",
+            "--disable-gpu",
+            "--disable-extensions",
+            "--no-first-run",
+          ],
+          puppeteerOptions: {
+            executablePath: process.env.PUPPETEER_EXECUTABLE_PATH,
+          },
+        }
+      : {};
+
     create({
       session: this.sessionName,
       autoClose: 600000, // IMPORTANTE: Impede que o bot feche em 60s ou 180s
       disableWelcome: true, // Evita logs desnecessários de boas-vindas
       tokenStore: "file",
       waitForLogin: true, // Faz a biblioteca esperar o login ser concluído
+      ...containerBrowserConfig,
       catchQR: (base64Qrimg, asciiQR, attempts, urlCode) => {
         this.qrCode = base64Qrimg;
         this.status = "waiting_scan";
