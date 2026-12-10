@@ -5,6 +5,7 @@ import "dotenv/config";
 import {
   connect,
   disconnectClient,
+  getDiagnostics,
   getStatus,
 } from "./controllers/conection.js";
 import {
@@ -41,6 +42,7 @@ app.get("/", (req, res) => res.send("Hello World!"));
 app.get(`${baseUrl}connect/`, connect);
 app.get(`${baseUrl}disconnect/`, disconnectClient);
 app.get(`${baseUrl}status/`, getStatus);
+app.get(`${baseUrl}diagnostics/`, getDiagnostics);
 
 app.get(`${baseUrl}restriction/`, getRestriction);
 app.put(`${baseUrl}restriction/:id`, updateRestriction);
